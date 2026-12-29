@@ -158,14 +158,14 @@ const LandingPage = ({ onNavigate, darkMode, setDarkMode }) => {
 
       {/* Overlapping, Layered Typography Background */}
       <div style={{
-        position: 'absolute', top: '42%', left: '50%',
+        position: 'absolute', top: '36%', left: '50%',
         transform: `translate(-50%, -50%)`,
         textAlign: 'center',
         display: 'flex', flexDirection: 'column', alignItems: 'center',
         width: '100%', zIndex: 10
       }}>
         {/* Layer 1: Massive Solid Color with Hover Effect */}
-        <div style={{ overflow: 'hidden', padding: '20px 0', width: '100%' }}>
+        <div style={{ overflow: 'hidden', padding: '20px 0 0', width: '100%' }}>
           <div className="layer-title mahadev-word" style={{
             fontFamily: "'Montserrat', 'Futura', 'Century Gothic', 'Helvetica Neue', sans-serif",
             fontSize: 'clamp(90px, 16vw, 320px)',
@@ -184,7 +184,7 @@ const LandingPage = ({ onNavigate, darkMode, setDarkMode }) => {
         </div>
         
         {/* Layer 2: Overlapping Elegant Serif */}
-        <div style={{ overflow: 'hidden', marginTop: '-6%' }}>
+        <div style={{ overflow: 'hidden', marginTop: '-9%' }}>
           <div className="layer-title fancy-text" style={{
             fontSize: 'clamp(70px, 12vw, 240px)',
             color: textHi,

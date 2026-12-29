@@ -34,7 +34,6 @@ export function getSessionToken() {
 // ─── PasswordGate Component ───────────────────────────────────────────────────
 export default function PasswordGate({ onUnlock }) {
   const [password, setPassword]   = useState('');
-  const [agreed, setAgreed]       = useState(false);
   const [status, setStatus]       = useState('idle');
   const [message, setMessage]     = useState('');
   const [isExiting, setIsExiting] = useState(false);
@@ -278,26 +277,9 @@ export default function PasswordGate({ onUnlock }) {
             {status === 'loading' ? '' : message}
           </div>
 
-          {/* I Agree Checkbox */}
-          <label style={{
-            display: 'flex', alignItems: 'flex-start', gap: '10px',
-            cursor: 'pointer', marginBottom: '24px',
-            maxWidth: '300px', textAlign: 'left'
-          }}>
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={e => setAgreed(e.target.checked)}
-              style={{ marginTop: '2px', accentColor: '#fff', cursor: 'pointer', flexShrink: 0 }}
-            />
-            <span style={{ fontSize: '10px', color: 'rgba(0,0,0,0.45)', lineHeight: 1.7, letterSpacing: '0.04em' }}>
-              I agree that this tool is a private utility only. I am fully responsible for how I use it. The developer who built this tool is not responsible for any misuse or outcome. All risk lies solely with me, the user — not with the developer.
-            </span>
-          </label>
-
           <button
             type="submit"
-            disabled={status === 'loading' || status === 'blocked' || !password.trim() || !agreed}
+            disabled={status === 'loading' || status === 'blocked' || !password.trim()}
             className="pg-btn"
           >
             {status === 'loading' ? (
