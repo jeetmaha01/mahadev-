@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, ChevronRight, CreditCard, Upload, Download, Loader2, Moon, Sun, Languages } from 'lucide-react';
+import { Upload, Download, Loader2, Languages, Pencil, RotateCcw, Image as ImageIcon, FileDown, Sparkles } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import StudioShell, { getStudioTheme, SectionHeading } from '../components/StudioShell';
 
 const RELATIONS = ['Select Relation', 'Son Of', 'Daughter Of', 'Wife Of', 'Husband Of', 'Mother Of', 'Father Of'];
 const GENDERS = ['GENDER', 'Male', 'Female', 'Transgender'];
@@ -49,9 +50,9 @@ const defaultFormData = {
   photoPreview: null,
 };
 
-const InputField = ({ label, name, value, onChange, placeholder, type = 'text', className = '', inputStyle = {}, labelStyle = {}, onFocus, onBlur, isTextArea = false, rows = 3, onTranslate, isTranslatingField }) => (
-  <div className={`flex flex-col gap-1 ${className}`}>
-    <label className="text-[13px] font-medium" style={labelStyle}>{label}</label>
+const InputField = ({ label, name, value, onChange, placeholder, type = 'text', className = '', inputStyle = {}, labelStyle = {}, onFocus, onBlur, isTextArea = false, rows = 3, onTranslate, isTranslatingField, translateBtnStyle = {} }) => (
+  <div className={`flex flex-col gap-1.5 ${className}`}>
+    <label className="text-[10px] font-semibold uppercase tracking-[0.14em] pl-0.5" style={labelStyle}>{label}</label>
     <div className="relative flex items-start w-full">
       {isTextArea ? (
         <textarea
@@ -62,7 +63,7 @@ const InputField = ({ label, name, value, onChange, placeholder, type = 'text', 
           rows={rows}
           onFocus={onFocus}
           onBlur={onBlur}
-          className={`w-full rounded-lg text-[15px] border outline-none transition-colors ${onTranslate ? 'pl-3.5 pr-11 py-3.5' : 'px-3.5 py-3.5'} resize-none`}
+          className={`w-full rounded-xl text-[14px] border outline-none transition-all duration-200 ${onTranslate ? 'pl-3.5 pr-12 py-3' : 'px-3.5 py-3'} resize-none leading-relaxed`}
           style={inputStyle}
         />
       ) : (
@@ -74,7 +75,7 @@ const InputField = ({ label, name, value, onChange, placeholder, type = 'text', 
           placeholder={placeholder}
           onFocus={onFocus}
           onBlur={onBlur}
-          className={`w-full rounded-lg text-[15px] border outline-none transition-colors placeholder-gray-400 ${onTranslate ? 'pl-3.5 pr-11 py-3.5' : 'px-3.5 py-3.5'}`}
+          className={`w-full rounded-xl text-[14px] border outline-none transition-all duration-200 ${onTranslate ? 'pl-3.5 pr-12 py-2.5' : 'px-3.5 py-2.5'}`}
           style={inputStyle}
         />
       )}
@@ -84,24 +85,26 @@ const InputField = ({ label, name, value, onChange, placeholder, type = 'text', 
           onClick={onTranslate}
           disabled={isTranslatingField}
           title="Translate to Hindi"
-          className="absolute right-2 top-2 p-1.5 rounded-md text-white transition-all hover:scale-105 disabled:opacity-50"
-          style={{ backgroundColor: '#65a30d' }}
+          className="absolute right-2 top-2 p-1.5 rounded-lg transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 cursor-pointer"
+          style={translateBtnStyle}
         >
-          {isTranslatingField ? <Loader2 className="w-4 h-4 animate-spin" /> : <Languages className="w-4 h-4" />}
+          {isTranslatingField ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Languages className="w-3.5 h-3.5" />}
         </button>
       )}
     </div>
   </div>
 );
 
-const SelectField = ({ label, name, value, onChange, options, className = '', inputStyle = {}, labelStyle = {} }) => (
-  <div className={`flex flex-col gap-1 ${className}`}>
-    <label className="text-[13px] font-medium" style={labelStyle}>{label}</label>
+const SelectField = ({ label, name, value, onChange, options, className = '', inputStyle = {}, labelStyle = {}, onFocus, onBlur }) => (
+  <div className={`flex flex-col gap-1.5 ${className}`}>
+    <label className="text-[10px] font-semibold uppercase tracking-[0.14em] pl-0.5" style={labelStyle}>{label}</label>
     <select
       name={name}
       value={value}
       onChange={onChange}
-      className="w-full rounded-lg px-3.5 py-3.5 text-[15px] border outline-none transition-colors cursor-pointer"
+      onFocus={onFocus}
+      onBlur={onBlur}
+      className="w-full rounded-xl px-3.5 py-2.5 text-[14px] border outline-none transition-all duration-200 cursor-pointer"
       style={inputStyle}
     >
       {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
@@ -212,33 +215,11 @@ const transliterateToHindi = async (text, signal) => {
 };
 
 const CreateAadhaarPage = ({ onNavigate, darkMode, setDarkMode, initialFormData, editRecordId }) => {
-  const d = darkMode;
-  // Elegant Glassmorphism Palette
-  const bg = d ? 'linear-gradient(135deg, #1c1917 0%, #292524 100%)' : 'linear-gradient(135deg, #f5f5dc 0%, #e8e8cc 100%)'; // Beige
-  const sidebarBg = d ? 'rgba(28, 25, 23, 0.65)' : 'rgba(245, 245, 220, 0.65)';
-  const cardBg = d ? 'rgba(41, 37, 36, 0.75)' : 'rgba(255, 255, 255, 0.5)';
-  const headerBg = d ? 'rgba(28, 25, 23, 0.75)' : 'rgba(245, 245, 220, 0.75)';
-  const border = d ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
-  const inputBg = d ? 'rgba(28, 25, 23, 0.5)' : 'rgba(255, 255, 255, 0.6)';
-  const inputBorder = d ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.1)';
-  const textPrimary = d ? '#f5f5f4' : '#1c1917';
-  const textMuted = d ? '#a8a29e' : '#57534e';
-  const textLabel = d ? '#d6d3d1' : '#44403c';
-  const accentGreen = '#1e3a8a'; // Elegant Navy Blue
-  const accentLight = d ? 'rgba(30, 58, 138, 0.2)' : 'rgba(30, 58, 138, 0.1)';
-  const accentBorder = d ? 'rgba(30, 58, 138, 0.4)' : 'rgba(30, 58, 138, 0.2)';
-  const accentText = d ? '#93c5fd' : '#1e3a8a';
-  const buttonBg = d ? 'rgba(30, 58, 138, 0.75)' : 'rgba(30, 58, 138, 0.85)';
-
-  const inputStyle = { backgroundColor: inputBg, borderColor: inputBorder, color: textPrimary, backdropFilter: 'blur(8px)' };
-  const focusStyle = { borderColor: accentGreen, boxShadow: `0 0 0 3px ${accentLight}` };
-  const buttonStyle = {
-    backgroundColor: buttonBg,
-    backdropFilter: 'blur(8px)',
-    border: `1px solid ${d ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}`,
-    color: '#ffffff',
-    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
-  };
+  const theme = getStudioTheme(darkMode, 'aadhaar');
+  const { d, cardBg, border, borderStrong, inputBorder, textPrimary, textMuted, textSecondary, inputStyle, focusStyle, primaryBtnStyle, secondaryBtnStyle, translateBtnStyle, accent, previewWell } = theme;
+  const textLabel = textMuted;
+  const handleFocus = (e) => Object.assign(e.target.style, focusStyle);
+  const handleBlur = (e) => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' });
 
   const [formData, setFormData] = useState(initialFormData || defaultFormData);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -643,322 +624,370 @@ const CreateAadhaarPage = ({ onNavigate, darkMode, setDarkMode, initialFormData,
   };
 
   return (
-    <div className="flex min-h-screen transition-colors duration-300" style={{ backgroundColor: bg }}>
-
-      {/* Sidebar */}
-      <aside className="w-48 flex flex-col shrink-0 border-r transition-colors duration-300" style={{ backgroundColor: sidebarBg, borderColor: border }}>
-        {/* Logo */}
-        <div className="px-5 py-5 border-b" style={{ borderColor: border }}>
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: accentGreen }}>
-              <CreditCard className="w-3.5 h-3.5 text-white" />
-            </div>
-            <div>
-              <div className="text-xs font-black tracking-tight leading-none" style={{ color: textPrimary }}>MAHADEV PRINTS</div>
-              <div className="text-[9px] tracking-widest uppercase mt-0.5" style={{ color: textMuted }}>E-Aadhaar</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Nav */}
-        <nav className="flex-1 px-3 py-4 flex flex-col gap-1">
-          <div className="text-[9px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: textMuted }}>Services</div>
-          {/* Active item (now clickable to reset form) */}
-          <button
-            onClick={() => onNavigate('create')}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg w-full text-left transition-colors"
-            style={{ backgroundColor: accentLight, color: accentText }}
+    <StudioShell
+      activePage="create"
+      subtitle="E-Aadhaar Studio"
+      breadcrumb={editRecordId ? 'Edit Aadhaar Card' : 'Create Aadhaar Card'}
+      accentKey="aadhaar"
+      darkMode={darkMode}
+      setDarkMode={setDarkMode}
+      onNavigate={onNavigate}
+      headerBadge={
+        currentRecordId || editRecordId ? (
+          <span
+            className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] px-3 py-1 rounded-full border"
+            style={{ backgroundColor: accent.pillBg, borderColor: accent.pillBorder, color: accent.pillText }}
           >
-            <CreditCard className="w-3.5 h-3.5 shrink-0" />
-            <span className="text-xs font-bold">Create Aadhaar</span>
-          </button>
-          {/* Generated list */}
-          <button
-            onClick={() => onNavigate('generated')}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg w-full text-left transition-colors"
-            style={{ color: textMuted }}
-            onMouseEnter={e => e.currentTarget.style.backgroundColor = d ? '#2e3330' : '#f3f4f6'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+            <Pencil className="w-3 h-3" />
+            Edit Mode
+          </span>
+        ) : (
+          <span
+            className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] px-3 py-1 rounded-full border"
+            style={{ backgroundColor: accent.pillBg, borderColor: accent.pillBorder, color: accent.pillText }}
           >
-            <span className="text-xs font-medium">Generated Aadhaar</span>
-          </button>
-        </nav>
-
-        {/* Dark toggle + Back */}
-        <div className="px-3 pb-5 flex flex-col gap-2">
+            <Sparkles className="w-3 h-3" />
+            A4 Print Ready
+          </span>
+        )
+      }
+      headerActions={
+        <div className="flex items-center gap-2">
           <button
-            onClick={() => setDarkMode(!d)}
-            className="w-full flex items-center gap-2 text-[11px] px-2 py-2 rounded-lg transition-colors"
-            style={{ color: textMuted, backgroundColor: d ? '#2e3330' : '#f3f4f6' }}
+            type="button"
+            onClick={handleDownload}
+            disabled={isDownloading}
+            className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-3.5 py-2 rounded-lg transition-all hover:opacity-85 disabled:opacity-50 cursor-pointer"
+            style={secondaryBtnStyle}
           >
-            {d ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            {d ? 'Light Mode' : 'Dark Mode'}
+            <ImageIcon className="w-3.5 h-3.5" />
+            PNG
           </button>
           <button
-            onClick={() => onNavigate('home')}
-            className="w-full flex items-center gap-2 text-[11px] px-2 py-2 rounded-lg hover:bg-opacity-10 transition-colors"
-            style={{ color: textMuted }}
-            onMouseEnter={e => e.currentTarget.style.color = accentGreen}
-            onMouseLeave={e => e.currentTarget.style.color = textMuted}
+            type="button"
+            onClick={handleDownloadPDF}
+            disabled={isDownloading}
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-4 py-2 rounded-lg transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+            style={primaryBtnStyle}
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Home
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Bar */}
-        <header className="border-b px-6 py-3 flex items-center justify-between transition-colors" style={{ backgroundColor: headerBg, borderColor: border }}>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => onNavigate('home')}
-              className="flex items-center gap-1.5 text-xs transition font-medium"
-              style={{ color: textMuted }}
-              onMouseEnter={e => e.currentTarget.style.color = accentGreen}
-              onMouseLeave={e => e.currentTarget.style.color = textMuted}
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Home
-            </button>
-            <span style={{ color: border }}>/</span>
-            <span className="text-xs font-semibold" style={{ color: textPrimary }}>
-              {editRecordId ? 'Edit Aadhaar' : 'Create Aadhaar'}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            {currentRecordId || editRecordId ? (
-              <span className="text-[10px] font-semibold px-3 py-1 rounded-full border" style={{ backgroundColor: d ? '#1a1f2e' : '#eff6ff', borderColor: d ? '#2d3a5c' : '#bfdbfe', color: d ? '#93c5fd' : '#2563eb' }}>
-                ✏️ Edit Mode — Download to update record
-              </span>
+            {isDownloading ? (
+              <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Exporting...</>
             ) : (
-              <span className="text-[10px] font-semibold px-3 py-1 rounded-full border" style={{ backgroundColor: accentLight, borderColor: accentBorder, color: accentText }}>⚡ Free Service</span>
+              <><FileDown className="w-3.5 h-3.5" /> Download PDF</>
             )}
+          </button>
+        </div>
+      }
+    >
+      <div className="max-w-[1160px] mx-auto px-5 md:px-8 py-7 flex flex-col gap-7 studio-fade-in">
+
+        {/* Page Intro */}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] mb-1.5" style={{ color: textMuted }}>
+              01 &middot; UIDAI Format Assistant
+            </p>
+            <h1 className="text-[28px] md:text-[32px] font-light leading-tight tracking-tight" style={{ color: textPrimary }}>
+              Aadhaar{' '}
+              <span
+                className="italic"
+                style={{ fontFamily: "'Noto Serif', 'Playfair Display', Georgia, serif" }}
+              >
+                {editRecordId ? 'Editor' : 'Template'}
+              </span>
+            </h1>
           </div>
-        </header>
+          <p className="inline-flex items-center gap-2 text-[12px] px-3 py-1.5 rounded-full border" style={{ color: textSecondary, borderColor: border, backgroundColor: cardBg }}>
+            <Languages className="w-3.5 h-3.5" style={{ color: accent.dot }} />
+            Click the translate icon inside Hindi fields to transliterate
+          </p>
+        </div>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-5">
-          <div className="w-full mx-auto flex flex-col gap-5">
+        {/* Form Card */}
+        <section
+          className="rounded-2xl border p-6 md:p-7 backdrop-blur-md transition-colors"
+          style={{
+            backgroundColor: cardBg,
+            borderColor: border,
+            boxShadow: d ? '0 10px 40px rgba(0,0,0,0.35)' : '0 8px 32px rgba(15,15,15,0.05)',
+          }}
+        >
+          <div className="flex flex-col gap-7">
 
-            {/* LEFT: Form */}
-            <div className="w-full">
-              <div className="rounded-xl border shadow-sm p-6 transition-colors" style={{ backgroundColor: cardBg, borderColor: border }}>
-                <div className="flex items-center gap-2.5 mb-1">
-                  <div className="p-1.5 rounded-lg" style={{ backgroundColor: accentGreen }}>
-                    <CreditCard className="w-3.5 h-3.5 text-white" />
-                  </div>
-                  <h1 className="text-sm font-black" style={{ color: textPrimary }}>Fill Aadhaar Details</h1>
-                </div>
-                <p className="text-[11px] mb-5 ml-8" style={{ color: textMuted }}>Live preview updates as you type · Use <span style={{ color: '#2563eb', fontWeight: 600 }}>🔤 Translate</span> buttons for Hindi</p>
+            {/* Section 01: Document & Dates */}
+            <div className="flex flex-col gap-4">
+              <SectionHeading index="01" title="Document & Dates" subtitle="UIDAI identifiers" theme={theme} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <InputField className="sm:col-span-2" label="Aadhaar Card No." name="aadhaarNo" value={formData.aadhaarNo} onChange={handleChange} placeholder="1234 5678 9012" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField className="sm:col-span-2" label="VID Number" name="vid" value={formData.vid} onChange={handleChange} placeholder="16-digit VID Number" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
 
-                <div className="grid grid-cols-4 gap-4">
-                  {/* Row 1 */}
-                  <InputField className="col-span-2" label="Aadhar Card No." name="aadhaarNo" value={formData.aadhaarNo} onChange={handleChange} placeholder="1234 5678 9012" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <InputField className="col-span-2" label="VID" name="vid" value={formData.vid} onChange={handleChange} placeholder="VID Number" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
+                <InputField className="sm:col-span-2" label="Enrollment No." name="enrolmentNo" value={formData.enrolmentNo} onChange={handleChange} placeholder="0000/00000/00000" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField label="Issue Date" name="issueDate" value={formData.issueDate} onChange={handleChange} placeholder="DD/MM/YYYY" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField label="Details Date" name="detailsDate" value={formData.detailsDate} onChange={handleChange} placeholder="DD/MM/YYYY" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+              </div>
+            </div>
 
-                  {/* Row 2 */}
-                  <InputField className="col-span-2" label="Enrollment No" name="enrolmentNo" value={formData.enrolmentNo} onChange={handleChange} placeholder="0000/00000/00000" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <InputField className="col-span-1" label="Issue Date" name="issueDate" value={formData.issueDate} onChange={handleChange} placeholder="DD/MM/YYYY" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <InputField className="col-span-1" label="Details Date" name="detailsDate" value={formData.detailsDate} onChange={handleChange} placeholder="DD/MM/YYYY" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
+            {/* Section 02: Personal Details */}
+            <div className="flex flex-col gap-4">
+              <SectionHeading index="02" title="Personal Details" subtitle="English & Hindi" theme={theme} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <InputField className="sm:col-span-2" label="Name (English)" name="name" value={formData.name} onChange={handleChange} placeholder="Full Name" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField
+                  className="sm:col-span-2"
+                  label="Name (Hindi / Local)"
+                  name="nameLocal"
+                  value={formData.nameLocal}
+                  onChange={handleChange}
+                  placeholder="हिंदी नाम"
+                  inputStyle={inputStyle}
+                  labelStyle={{ color: textLabel }}
+                  onFocus={handleFocus}
+                  onBlur={handleBlur}
+                  onTranslate={handleTranslateName}
+                  isTranslatingField={isTranslatingName}
+                  translateBtnStyle={translateBtnStyle}
+                />
 
-                  {/* Row 3 */}
-                  <InputField className="col-span-2" label="Name (English)" name="name" value={formData.name} onChange={handleChange} placeholder="Full Name" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <InputField
-                    className="col-span-2"
-                    label="Name (Hindi/Local)"
-                    name="nameLocal"
-                    value={formData.nameLocal}
+                <SelectField label="Relation" name="relation" value={formData.relation} onChange={handleChange} options={RELATIONS} inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField label="Father / Spouse Name" name="fatherName" value={formData.fatherName} onChange={handleChange} placeholder="Father or Spouse Name" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField
+                  className="sm:col-span-2"
+                  label="Father / Spouse Name (Hindi)"
+                  name="fatherNameLocal"
+                  value={formData.fatherNameLocal}
+                  onChange={handleChange}
+                  placeholder="हिंदी नाम"
+                  inputStyle={inputStyle}
+                  labelStyle={{ color: textLabel }}
+                  onFocus={handleFocus}
+                  onBlur={handleBlur}
+                  onTranslate={handleTranslateFatherName}
+                  isTranslatingField={isTranslatingFatherName}
+                  translateBtnStyle={translateBtnStyle}
+                />
+
+                <InputField label="Mobile No." name="mobileNo" value={formData.mobileNo} onChange={handleChange} placeholder="98XXXXXXXX" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField label="Date of Birth" name="dob" value={formData.dob} onChange={handleChange} placeholder="DD/MM/YYYY" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <SelectField label="Gender" name="gender" value={formData.gender} onChange={handleChange} options={GENDERS} inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField label="Local Language" name="localLanguage" value={formData.localLanguage} onChange={handleChange} placeholder="Hindi" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+              </div>
+            </div>
+
+            {/* Section 03: Address Components */}
+            <div className="flex flex-col gap-4">
+              <SectionHeading index="03" title="Address Breakdown" subtitle="Auto-assembles below" theme={theme} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <InputField label="House / Flat" name="house" value={formData.house} onChange={handleChange} placeholder="House No." inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField label="Street / Gali" name="street" value={formData.street} onChange={handleChange} placeholder="Street or Road" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField label="Locality / Area" name="locality" value={formData.locality} onChange={handleChange} placeholder="Locality" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField label="VTC" name="vtc" value={formData.vtc} onChange={handleChange} placeholder="Village / Town / City" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+
+                <InputField label="Post Office" name="postOffice" value={formData.postOffice} onChange={handleChange} placeholder="Post Office" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField label="City / District" name="city" value={formData.city} onChange={handleChange} placeholder="City" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <SelectField label="State" name="state" value={formData.state} onChange={handleChange} options={INDIAN_STATES} inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+                <InputField label="PIN Code" name="pinCode" value={formData.pinCode} onChange={handleChange} placeholder="6-digit PIN" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={handleFocus} onBlur={handleBlur} />
+
+                <div className="sm:col-span-2 flex flex-col gap-1.5">
+                  <label className="text-[10px] font-semibold uppercase tracking-[0.14em] pl-0.5" style={{ color: textLabel }}>
+                    Address (English) <span className="normal-case tracking-normal font-normal opacity-75">&middot; auto-generated, editable</span>
+                  </label>
+                  <textarea
+                    name="address"
+                    value={formData.address}
                     onChange={handleChange}
-                    placeholder="हिंदी नाम"
-                    inputStyle={inputStyle}
-                    labelStyle={{ color: textLabel }}
-                    onFocus={e => Object.assign(e.target.style, focusStyle)}
-                    onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })}
-                    onTranslate={handleTranslateName}
-                    isTranslatingField={isTranslatingName}
-                  />
-
-                  {/* Row 4 */}
-                  <SelectField className="col-span-1" label="Relation" name="relation" value={formData.relation} onChange={handleChange} options={RELATIONS} inputStyle={inputStyle} labelStyle={{ color: textLabel }} />
-                  <InputField className="col-span-1" label="Father/Spouse Name" name="fatherName" value={formData.fatherName} onChange={handleChange} placeholder="Father Name" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <InputField
-                    className="col-span-2"
-                    label="Father/Spouse Name (Hindi)"
-                    name="fatherNameLocal"
-                    value={formData.fatherNameLocal}
-                    onChange={handleChange}
-                    placeholder="हिंदी नाम"
-                    inputStyle={inputStyle}
-                    labelStyle={{ color: textLabel }}
-                    onFocus={e => Object.assign(e.target.style, focusStyle)}
-                    onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })}
-                    onTranslate={handleTranslateFatherName}
-                    isTranslatingField={isTranslatingFatherName}
-                  />
-
-                  {/* Row 5 */}
-                  <InputField className="col-span-1" label="Mobile No" name="mobileNo" value={formData.mobileNo} onChange={handleChange} placeholder="98XXXXXXXX" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <InputField className="col-span-1" label="Date Of Birth" name="dob" value={formData.dob} onChange={handleChange} placeholder="DD/MM/YYYY" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <SelectField className="col-span-1" label="Gender" name="gender" value={formData.gender} onChange={handleChange} options={GENDERS} inputStyle={inputStyle} labelStyle={{ color: textLabel }} />
-                  <InputField className="col-span-1" label="Local Language" name="localLanguage" value={formData.localLanguage} onChange={handleChange} placeholder="Language" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-
-                  {/* Row 6 */}
-                  <InputField className="col-span-1" label="House" name="house" value={formData.house} onChange={handleChange} placeholder="House No" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <InputField className="col-span-1" label="Street" name="street" value={formData.street} onChange={handleChange} placeholder="Street/Gali" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <InputField className="col-span-1" label="Locality" name="locality" value={formData.locality} onChange={handleChange} placeholder="Locality" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <InputField className="col-span-1" label="VTC" name="vtc" value={formData.vtc} onChange={handleChange} placeholder="VTC" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-
-                  {/* Row 7 */}
-                  <InputField className="col-span-1" label="Post Office" name="postOffice" value={formData.postOffice} onChange={handleChange} placeholder="Post Office" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <InputField className="col-span-1" label="City" name="city" value={formData.city} onChange={handleChange} placeholder="City" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-                  <SelectField className="col-span-1" label="State" name="state" value={formData.state} onChange={handleChange} options={INDIAN_STATES} inputStyle={inputStyle} labelStyle={{ color: textLabel }} />
-                  <InputField className="col-span-1" label="Pin Code" name="pinCode" value={formData.pinCode} onChange={handleChange} placeholder="Pin Code" inputStyle={inputStyle} labelStyle={{ color: textLabel }} onFocus={e => Object.assign(e.target.style, focusStyle)} onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })} />
-
-                  {/* Address Text Areas */}
-                  <div className="col-span-2 flex flex-col gap-1">
-                    <label className="text-[13px] font-medium" style={{ color: textLabel }}>Address (English) <span className="text-xs" style={{ color: textMuted }}>(auto-generated, editable)</span></label>
-                    <textarea
-                      name="address"
-                      value={formData.address}
-                      onChange={handleChange}
-                      placeholder="Auto-built from fields above"
-                      rows={3}
-                      className="w-full rounded-lg px-3.5 py-3.5 text-[15px] border outline-none transition-colors resize-none"
-                      style={{ ...inputStyle, caretColor: accentGreen }}
-                      onFocus={e => Object.assign(e.target.style, focusStyle)}
-                      onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })}
-                    />
-                  </div>
-
-                  <InputField
-                    className="col-span-2"
-                    label="Address (Hindi)"
-                    name="addressLocal"
-                    value={formData.addressLocal}
-                    onChange={handleChange}
-                    placeholder="हिंदी में पूरा पता"
-                    isTextArea={true}
+                    placeholder="Auto-built from fields above"
                     rows={3}
-                    inputStyle={inputStyle}
-                    labelStyle={{ color: textLabel }}
-                    onFocus={e => Object.assign(e.target.style, focusStyle)}
-                    onBlur={e => Object.assign(e.target.style, { borderColor: inputBorder, boxShadow: 'none' })}
-                    onTranslate={handleTranslateAddress}
-                    isTranslatingField={isTranslatingAddress}
+                    className="w-full rounded-xl px-3.5 py-3 text-[14px] border outline-none transition-all duration-200 resize-none leading-relaxed"
+                    style={inputStyle}
+                    onFocus={handleFocus}
+                    onBlur={handleBlur}
                   />
+                </div>
 
-                  {/* Photo + Buttons Row */}
-                  <div className="col-span-4 grid grid-cols-4 gap-4 items-end">
-                    {/* Photo */}
-                    <div className="flex flex-col gap-1 col-span-1">
-                      <label className="text-[13px] font-medium" style={{ color: textLabel }}>Photo</label>
-                      <div
-                        onClick={() => document.getElementById('photo-upload').click()}
-                        className="border-2 border-dashed rounded-lg p-3 flex items-center justify-center cursor-pointer transition-colors"
-                        style={{ borderColor: inputBorder }}
-                        onMouseEnter={e => e.currentTarget.style.borderColor = accentGreen}
-                        onMouseLeave={e => e.currentTarget.style.borderColor = inputBorder}
-                      >
-                        {formData.photoPreview ? (
-                          <img src={formData.photoPreview} alt="Preview" className="max-h-[60px] rounded object-cover" />
-                        ) : (
-                          <div className="flex items-center gap-2" style={{ color: textMuted }}>
-                            <Upload className="w-4 h-4" />
-                            <span className="text-xs">Upload Photo</span>
-                          </div>
-                        )}
-                        <input id="photo-upload" type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                <InputField
+                  className="sm:col-span-2"
+                  label="Address (Hindi)"
+                  name="addressLocal"
+                  value={formData.addressLocal}
+                  onChange={handleChange}
+                  placeholder="हिंदी में पूरा पता"
+                  isTextArea={true}
+                  rows={3}
+                  inputStyle={inputStyle}
+                  labelStyle={{ color: textLabel }}
+                  onFocus={handleFocus}
+                  onBlur={handleBlur}
+                  onTranslate={handleTranslateAddress}
+                  isTranslatingField={isTranslatingAddress}
+                  translateBtnStyle={translateBtnStyle}
+                />
+              </div>
+            </div>
+
+            {/* Section 04: Photo & Export */}
+            <div className="flex flex-col gap-4">
+              <SectionHeading index="04" title="Photo & Export" subtitle="High-resolution A4 output" theme={theme} />
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                {/* Photo Upload */}
+                <div className="md:col-span-5">
+                  <div
+                    onClick={() => document.getElementById('photo-upload').click()}
+                    className="border border-dashed rounded-xl px-4 py-3 flex items-center gap-3.5 cursor-pointer transition-all duration-200"
+                    style={{
+                      borderColor: borderStrong,
+                      backgroundColor: d ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.55)',
+                    }}
+                    onMouseEnter={e => e.currentTarget.style.borderColor = accent.focus}
+                    onMouseLeave={e => e.currentTarget.style.borderColor = borderStrong}
+                  >
+                    {formData.photoPreview ? (
+                      <img src={formData.photoPreview} alt="Preview" className="w-12 h-14 rounded-lg object-cover border shrink-0" style={{ borderColor: border }} />
+                    ) : (
+                      <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: accent.pillBg, color: accent.pillText }}>
+                        <Upload className="w-4 h-4" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[12px] font-semibold" style={{ color: textPrimary }}>
+                        {formData.photoPreview ? 'Replace Portrait Photo' : 'Upload Portrait Photo'}
+                      </div>
+                      <div className="text-[11px] truncate mt-0.5" style={{ color: textMuted }}>
+                        {formData.photo ? formData.photo.name : 'Click to browse JPG or PNG'}
                       </div>
                     </div>
-
-                    {/* Download Button */}
-                    <button
-                      onClick={handleDownload}
-                      disabled={isDownloading}
-                      className="col-span-1 w-full flex items-center justify-center gap-2 disabled:opacity-60 font-bold text-[15px] px-6 py-3.5 rounded-lg transition hover:scale-[1.02]"
-                      style={buttonStyle}
-                    >
-                      {isDownloading ? (
-                        <><Loader2 className="w-4 h-4 animate-spin" /> Downloading...</>
-                      ) : (
-                        <><Download className="w-4 h-4" /> Image</>
-                      )}
-                    </button>
-
-                    {/* Download as PDF Button */}
-                    <button
-                      onClick={handleDownloadPDF}
-                      disabled={isDownloading}
-                      className="col-span-1 w-full flex items-center justify-center gap-2 disabled:opacity-60 font-bold text-[15px] px-6 py-3.5 rounded-lg transition hover:scale-[1.02]"
-                      style={buttonStyle}
-                    >
-                      {isDownloading ? (
-                        <><Loader2 className="w-4 h-4 animate-spin" /> Downloading...</>
-                      ) : (
-                        <><Download className="w-4 h-4" /> PDF</>
-                      )}
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        if (currentRecordId || editRecordId) {
-                          onNavigate('create'); // Hard reset through app state
-                        } else {
-                          setFormData(defaultFormData);
-                        }
-                      }}
-                      className="col-span-1 w-full px-4 py-3.5 rounded-lg text-[15px] font-semibold transition border"
-                      style={{ borderColor: inputBorder, color: textMuted, backgroundColor: 'transparent' }}
-                      onMouseEnter={e => e.currentTarget.style.backgroundColor = d ? '#2e3330' : '#f9fafb'}
-                      onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                    >
-                      Clear Form
-                    </button>
+                    <input id="photo-upload" type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
                   </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <button
+                    type="button"
+                    onClick={handleDownload}
+                    disabled={isDownloading}
+                    className="flex items-center justify-center gap-2 disabled:opacity-50 font-semibold text-[12px] px-4 py-3 rounded-xl transition-all hover:opacity-85 active:scale-[0.98] cursor-pointer"
+                    style={secondaryBtnStyle}
+                  >
+                    {isDownloading ? (
+                      <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Exporting...</>
+                    ) : (
+                      <><ImageIcon className="w-3.5 h-3.5" /> Save PNG</>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadPDF}
+                    disabled={isDownloading}
+                    className="flex items-center justify-center gap-2 disabled:opacity-50 font-semibold text-[12px] px-4 py-3 rounded-xl transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer"
+                    style={primaryBtnStyle}
+                  >
+                    {isDownloading ? (
+                      <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Exporting...</>
+                    ) : (
+                      <><Download className="w-3.5 h-3.5" /> Export PDF</>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (currentRecordId || editRecordId) {
+                        onNavigate('create'); // Hard reset through app state
+                      } else {
+                        setFormData(defaultFormData);
+                      }
+                    }}
+                    className="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-[12px] font-medium transition-all border cursor-pointer"
+                    style={{ borderColor: border, color: textSecondary, backgroundColor: 'transparent' }}
+                    onMouseEnter={e => {
+                      e.currentTarget.style.backgroundColor = theme.hoverBg;
+                      e.currentTarget.style.color = textPrimary;
+                    }}
+                    onMouseLeave={e => {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                      e.currentTarget.style.color = textSecondary;
+                    }}
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Clear Form
+                  </button>
                 </div>
               </div>
             </div>
 
-            {/* RIGHT: Live Preview */}
-            <div className="w-full">
-              <div className="rounded-xl border shadow-sm p-4 transition-colors" style={{ backgroundColor: cardBg, borderColor: border }}>
-                <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: textMuted }}>Live Preview</h2>
-                  <span className="text-[10px]" style={{ color: textMuted }}>Real-time · A4 format</span>
-                </div>
+          </div>
+        </section>
 
-                {/* ─── THE PREVIEW: Template image with overlaid text ─── */}
-                <div
-                  ref={previewRef}
-                  onMouseMove={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    // Account for the CSS scale (0.41)
-                    const scale = 0.41;
-                    const x = (e.clientX - rect.left) / scale;
-                    const y = (e.clientY - rect.top) / scale;
-                    const pctX = ((x / 1414) * 100).toFixed(1);
-                    const pctY = ((y / 2000) * 100).toFixed(1);
-                    setCoords({ x: Math.round(x), y: Math.round(y), pctX, pctY, show: true });
-                  }}
-                  onMouseLeave={() => setCoords(prev => ({ ...prev, show: false }))}
-                  onClick={() => {
-                    if (coords.show) {
-                      console.log(`Position: top="${coords.pctY}%" left="${coords.pctX}%" | pixel: (${coords.x}, ${coords.y})`);
-                    }
-                  }}
-                  style={{
-                    position: 'relative',
-                    width: '1414px',
-                    height: '2000px',
-                    transformOrigin: 'top left',
-                    transform: 'scale(0.41)',
-                    marginBottom: '-1180px',
-                    cursor: 'crosshair',
-                    backgroundColor: 'white',
-                  }}
-                >
+        {/* Live Preview Stage */}
+        <section
+          className="rounded-2xl border overflow-hidden"
+          style={{
+            backgroundColor: cardBg,
+            borderColor: border,
+            boxShadow: d ? '0 10px 40px rgba(0,0,0,0.35)' : '0 8px 32px rgba(15,15,15,0.05)',
+          }}
+        >
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 px-6 py-3.5 border-b"
+            style={{ borderColor: border }}
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: accent.chip }} />
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: textPrimary }}>
+                Live A4 Preview
+              </h2>
+            </div>
+            <span className="text-[11px] tabular-nums" style={{ color: textMuted }}>
+              1414 &times; 2000 &middot; Exact print coordinates preserved
+            </span>
+          </div>
+
+          <div
+            className="p-6 md:p-10 flex justify-center overflow-x-auto"
+            style={{ backgroundColor: previewWell }}
+          >
+            <div
+              className="shrink-0 rounded-sm"
+              style={{
+                width: '580px',
+                height: '820px',
+                overflow: 'hidden',
+                boxShadow: d
+                  ? '0 24px 70px rgba(0,0,0,0.72), 0 0 0 1px rgba(255,255,255,0.06)'
+                  : '0 20px 60px rgba(15,15,15,0.18), 0 2px 8px rgba(15,15,15,0.08)',
+              }}
+            >
+              {/* ─── THE PREVIEW: Template image with overlaid text ─── */}
+              <div
+                ref={previewRef}
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  // Account for the CSS scale (0.41)
+                  const scale = 0.41;
+                  const x = (e.clientX - rect.left) / scale;
+                  const y = (e.clientY - rect.top) / scale;
+                  const pctX = ((x / 1414) * 100).toFixed(1);
+                  const pctY = ((y / 2000) * 100).toFixed(1);
+                  setCoords({ x: Math.round(x), y: Math.round(y), pctX, pctY, show: true });
+                }}
+                onMouseLeave={() => setCoords(prev => ({ ...prev, show: false }))}
+                onClick={() => {
+                  if (coords.show) {
+                    console.log(`Position: top="${coords.pctY}%" left="${coords.pctX}%" | pixel: (${coords.x}, ${coords.y})`);
+                  }
+                }}
+                style={{
+                  position: 'relative',
+                  width: '1414px',
+                  height: '2000px',
+                  transformOrigin: 'top left',
+                  transform: 'scale(0.41)',
+                  marginBottom: '-1180px',
+                  cursor: 'crosshair',
+                  backgroundColor: 'white',
+                }}
+              >
                   {/* Coordinate tooltip */}
                   {coords.show && (
                     <div style={{
@@ -1158,12 +1187,11 @@ const CreateAadhaarPage = ({ onNavigate, darkMode, setDarkMode, initialFormData,
                     {formData.vid ? formatNumbers(`VID : ${formatAadhaar(formData.vid)}`) : ''}
                   </OverlayText>
                 </div>
-              </div>
             </div>
           </div>
-        </div>
-      </main>
-    </div>
+        </section>
+      </div>
+    </StudioShell>
   );
 };
 

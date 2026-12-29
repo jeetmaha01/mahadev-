@@ -1,11 +1,15 @@
 import React from 'react';
+import { ArrowLeft } from 'lucide-react';
 
 const DisclaimerPage = ({ onNavigate, darkMode }) => {
   const d = darkMode;
-  const bg = d ? '#050505' : '#F5F4F0';
+  const bg = d ? '#0A0A0A' : '#E8E6DF';
+  const headerBg = d ? 'rgba(10, 10, 10, 0.85)' : 'rgba(232, 230, 223, 0.85)';
+  const cardBg = d ? '#111111' : 'rgba(255, 255, 255, 0.72)';
   const textHi = d ? '#F2F2F2' : '#0F0F0F';
-  const textLo = d ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.5)';
-  const border = d ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.1)';
+  const textMid = d ? 'rgba(242,242,242,0.62)' : 'rgba(15,15,15,0.62)';
+  const textLo = d ? 'rgba(242,242,242,0.40)' : 'rgba(15,15,15,0.45)';
+  const border = d ? 'rgba(255,255,255,0.08)' : 'rgba(15,15,15,0.10)';
 
   const sections = [
     {
@@ -59,52 +63,76 @@ const DisclaimerPage = ({ onNavigate, darkMode }) => {
       minHeight: '100vh', width: '100%',
       backgroundColor: bg, color: textHi,
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-      padding: '60px 24px 80px',
       boxSizing: 'border-box',
+      position: 'relative',
     }}>
-
-      {/* Back */}
-      <button
-        onClick={() => onNavigate('home')}
+      {/* Subtle grain */}
+      <div
+        aria-hidden="true"
         style={{
-          background: 'none', border: `1px solid ${border}`,
-          color: textLo, cursor: 'pointer',
-          padding: '8px 20px', borderRadius: '4px',
-          fontSize: '11px', letterSpacing: '0.12em',
-          textTransform: 'uppercase', marginBottom: '56px',
-          display: 'block', transition: 'opacity 0.2s'
+          position: 'fixed',
+          inset: 0,
+          pointerEvents: 'none',
+          zIndex: 0,
+          opacity: d ? 0.2 : 0.35,
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E")`,
         }}
-        onMouseEnter={e => e.target.style.opacity = '0.6'}
-        onMouseLeave={e => e.target.style.opacity = '1'}
-      >
-        Back
-      </button>
+      />
 
-      <div style={{ maxWidth: '720px', margin: '0 auto' }}>
+      {/* Sticky Header */}
+      <header
+        className="sticky top-0 z-20 border-b px-6 py-3.5 flex items-center justify-between backdrop-blur-md"
+        style={{ backgroundColor: headerBg, borderColor: border }}
+      >
+        <button
+          type="button"
+          onClick={() => onNavigate('home')}
+          className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-opacity hover:opacity-65 cursor-pointer"
+          style={{ color: textHi, background: 'none', border: 'none', padding: 0 }}
+        >
+          <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.8} />
+          Back to Studio
+        </button>
+        <div className="flex items-baseline gap-1.5 leading-none">
+          <span className="text-[11px] font-black tracking-[0.12em] uppercase" style={{ color: textHi }}>Mahadev</span>
+          <span className="text-[15px] italic font-light" style={{ fontFamily: "'Noto Serif', 'Playfair Display', Georgia, serif", color: textHi }}>Prints</span>
+        </div>
+      </header>
+
+      <div className="relative z-10 max-w-[780px] mx-auto px-6 py-14 md:py-20 studio-fade-in">
 
         {/* Header */}
         <p style={{
-          fontSize: '11px', letterSpacing: '0.22em', textTransform: 'uppercase',
-          color: textLo, marginBottom: '14px', fontWeight: 500
+          fontSize: '10px', letterSpacing: '0.24em', textTransform: 'uppercase',
+          color: textLo, marginBottom: '16px', fontWeight: 600
         }}>
           Legal Documents
         </p>
-        <h1 style={{ fontSize: '40px', fontWeight: 700, marginBottom: '8px', lineHeight: 1.15 }}>
-          Disclaimer &amp; Privacy Policy
+        <h1 style={{ fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 300, marginBottom: '12px', lineHeight: 1.1, letterSpacing: '-0.02em' }}>
+          Disclaimer &amp;{' '}
+          <span className="italic" style={{ fontFamily: "'Noto Serif', 'Playfair Display', Georgia, serif" }}>
+            Privacy Policy
+          </span>
         </h1>
-        <p style={{ fontSize: '14px', color: textLo, fontWeight: 300, marginBottom: '56px' }}>
+        <p style={{ fontSize: '13px', color: textLo, fontWeight: 400, marginBottom: '48px' }}>
           Last updated: September 2026 &nbsp;&bull;&nbsp; Mahadev Prints &mdash; Private Internal Tool
         </p>
 
         {/* Render grouped sections */}
         {grouped.map((group) => (
-          <div key={group} style={{ marginBottom: '56px' }}>
-
+          <div
+            key={group}
+            className="rounded-2xl border px-6 md:px-8 pt-6 pb-2 mb-8 backdrop-blur-md"
+            style={{
+              backgroundColor: cardBg,
+              borderColor: border,
+              boxShadow: d ? '0 10px 40px rgba(0,0,0,0.35)' : '0 8px 32px rgba(15,15,15,0.04)',
+            }}
+          >
             {/* Group heading */}
             <div style={{
               borderBottom: `1px solid ${border}`,
-              paddingBottom: '12px',
-              marginBottom: '0',
+              paddingBottom: '14px',
             }}>
               <p style={{
                 fontSize: '10px', letterSpacing: '0.22em',
@@ -115,29 +143,29 @@ const DisclaimerPage = ({ onNavigate, darkMode }) => {
               </p>
             </div>
 
-            {sections.filter(s => s.tag === group).map((section, i) => (
-              <div key={i} style={{
-                borderBottom: `1px solid ${border}`,
-                padding: '28px 0',
-                display: 'grid',
-                gridTemplateColumns: '1fr 2fr',
-                gap: '24px',
-              }}>
-                <div>
+            {sections.filter(s => s.tag === group).map((section, i, arr) => (
+              <div
+                key={i}
+                className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 py-6"
+                style={{
+                  borderBottom: i === arr.length - 1 ? 'none' : `1px solid ${border}`,
+                }}
+              >
+                <div className="md:col-span-1">
                   <p style={{
-                    fontSize: '11px', letterSpacing: '0.1em',
+                    fontSize: '10px', letterSpacing: '0.16em',
                     textTransform: 'uppercase', color: textLo,
                     fontWeight: 600, marginBottom: '6px'
                   }}>
                     {String(i + 1).padStart(2, '0')}
                   </p>
-                  <h2 style={{ fontSize: '16px', fontWeight: 600, lineHeight: 1.4, margin: 0 }}>
+                  <h2 style={{ fontSize: '15px', fontWeight: 600, lineHeight: 1.4, margin: 0, color: textHi }}>
                     {section.title}
                   </h2>
                 </div>
-                <p style={{
-                  fontSize: '15px', lineHeight: 1.8,
-                  color: textLo, fontWeight: 300, margin: 0
+                <p className="md:col-span-2" style={{
+                  fontSize: '14px', lineHeight: 1.8,
+                  color: textMid, fontWeight: 400, margin: 0
                 }}>
                   {section.body}
                 </p>
@@ -147,8 +175,8 @@ const DisclaimerPage = ({ onNavigate, darkMode }) => {
         ))}
 
         {/* Footer note */}
-        <div style={{ paddingTop: '16px' }}>
-          <p style={{ fontSize: '13px', color: textLo, fontWeight: 300, lineHeight: 1.7 }}>
+        <div className="pt-2 text-center">
+          <p style={{ fontSize: '12px', color: textLo, fontWeight: 400, lineHeight: 1.7 }}>
             This document applies to all users of Mahadev Prints. For questions, contact the tool administrator directly.
           </p>
         </div>

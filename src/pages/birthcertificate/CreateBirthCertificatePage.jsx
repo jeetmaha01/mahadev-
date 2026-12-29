@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { FileText, ArrowLeft, Moon, Sun, Download, Loader2 } from 'lucide-react';
+import { FileDown, Loader2, Sparkles } from 'lucide-react';
 
 import jsPDF from 'jspdf';
 import birthCertTemplate from './template/BirthCertificate.png';
+import StudioShell, { getStudioTheme, SectionHeading } from '../../components/StudioShell';
 
 // ─── QR Code size — change this value manually to resize the QR on the certificate ───
 const QR_SIZE = 140; // pixels on the 1128-wide canvas
@@ -62,11 +63,19 @@ const OT = ({
 );
 
 // ─── Simple Input ─────────────────────────────────────────────────────────────
-const Field = ({ label, name, value, onChange, placeholder, type = 'text', isSelect = false, isTextArea = false, rows = 2, inputStyle, focusStyle }) => (
-  <div className="flex flex-col gap-1">
-    <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: '#57534e' }}>{label}</label>
+const Field = ({ label, name, value, onChange, placeholder, type = 'text', isSelect = false, isTextArea = false, rows = 2, inputStyle, focusStyle, labelColor }) => (
+  <div className="flex flex-col gap-1.5">
+    <label className="text-[10px] font-semibold uppercase tracking-[0.14em] pl-0.5" style={{ color: labelColor }}>{label}</label>
     {isSelect ? (
-      <select name={name} value={value} onChange={onChange} className="w-full rounded-lg px-3 py-2.5 text-[13px] border outline-none" style={inputStyle}>
+      <select
+        name={name}
+        value={value}
+        onChange={onChange}
+        className="w-full rounded-xl px-3.5 py-2.5 text-[14px] border outline-none transition-all duration-200 cursor-pointer"
+        style={inputStyle}
+        onFocus={e => Object.assign(e.target.style, focusStyle)}
+        onBlur={e => Object.assign(e.target.style, { borderColor: inputStyle.borderColor, boxShadow: 'none' })}
+      >
         <option value="Select">Select</option>
         <option value="MALE">MALE</option>
         <option value="FEMALE">FEMALE</option>
@@ -74,14 +83,14 @@ const Field = ({ label, name, value, onChange, placeholder, type = 'text', isSel
       </select>
     ) : isTextArea ? (
       <textarea name={name} value={value} onChange={onChange} placeholder={placeholder} rows={rows}
-        className="w-full rounded-lg px-3 py-2.5 text-[13px] border outline-none"
+        className="w-full rounded-xl px-3.5 py-3 text-[14px] border outline-none transition-all duration-200 leading-relaxed"
         style={{ ...inputStyle, resize: 'vertical' }}
         onFocus={e => Object.assign(e.target.style, focusStyle)}
         onBlur={e => Object.assign(e.target.style, { borderColor: inputStyle.borderColor, boxShadow: 'none' })}
       />
     ) : (
       <input type={type} name={name} value={value} onChange={onChange} placeholder={placeholder}
-        className="w-full rounded-lg px-3 py-2.5 text-[13px] border outline-none"
+        className="w-full rounded-xl px-3.5 py-2.5 text-[14px] border outline-none transition-all duration-200"
         style={inputStyle}
         onFocus={e => Object.assign(e.target.style, focusStyle)}
         onBlur={e => Object.assign(e.target.style, { borderColor: inputStyle.borderColor, boxShadow: 'none' })}
@@ -115,31 +124,9 @@ const POSITIONS = {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 const CreateBirthCertificatePage = ({ onNavigate, darkMode, setDarkMode }) => {
-  const d = darkMode;
-
-  // ── Editorial Dark Theme — matches LandingPage ──
-  const bg = d ? '#080808' : '#E8E6DF';
-  const sidebarBg = d ? 'rgba(5, 5, 5, 0.97)' : 'rgba(225, 223, 216, 0.97)';
-  const cardBg = d ? 'rgba(18, 18, 18, 0.92)' : 'rgba(255, 255, 255, 0.72)';
-  const border = d ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.09)';
-  const inputBg = d ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.75)';
-  const inputBorder = d ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.12)';
-  const textPrimary = d ? '#F2F2F2' : '#111111';
-  const textMuted = d ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.4)';
-  const accentGreen = d ? '#c8b89a' : '#1e3a8a';
-  const accentLight = d ? 'rgba(200,184,154,0.12)' : 'rgba(30, 58, 138, 0.08)';
-  const buttonBg = d ? 'rgba(242,242,242,0.1)' : 'rgba(17,17,17,0.88)';
-
-  const inputStyle = { backgroundColor: inputBg, borderColor: inputBorder, color: textPrimary, fontFamily: "'Inter', sans-serif" };
-  const focusStyle = { borderColor: d ? '#c8b89a' : '#1e3a8a', boxShadow: `0 0 0 3px ${accentLight}` };
-  const buttonStyle = {
-    backgroundColor: buttonBg,
-    border: `1px solid ${border}`,
-    color: d ? '#F2F2F2' : '#ffffff',
-    fontFamily: "'Inter', sans-serif",
-    letterSpacing: '0.05em',
-    boxShadow: d ? 'none' : '0 2px 8px rgba(0,0,0,0.15)',
-  };
+  const theme = getStudioTheme(darkMode, 'birth');
+  const { d, cardBg, border, textPrimary, textSecondary, textMuted, inputStyle, focusStyle, primaryBtnStyle, accent, previewWell } = theme;
+  const fieldProps = { inputStyle, focusStyle, labelColor: textMuted };
 
   const [form, setForm] = useState({
     // ── TEMP sample data for position tuning — clear when done ──
@@ -310,121 +297,155 @@ const CreateBirthCertificatePage = ({ onNavigate, darkMode, setDarkMode }) => {
   const SCALE = 0.559; // fits in 630px wide preview
 
   return (
-    <div className="flex h-screen overflow-hidden transition-colors duration-300" style={{ background: bg }}>
+    <StudioShell
+      activePage="create_birth"
+      subtitle="Birth Certificate Studio"
+      breadcrumb="Create Birth Certificate"
+      accentKey="birth"
+      darkMode={darkMode}
+      setDarkMode={setDarkMode}
+      onNavigate={onNavigate}
+      headerBadge={
+        <span
+          className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] px-3 py-1 rounded-full border"
+          style={{ backgroundColor: accent.pillBg, borderColor: accent.pillBorder, color: accent.pillText }}
+        >
+          <Sparkles className="w-3 h-3" />
+          Auto QR &middot; A4 Ready
+        </span>
+      }
+      headerActions={
+        <button
+          type="button"
+          onClick={handleDownloadPDF}
+          disabled={isDownloading}
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-4 py-2 rounded-lg transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+          style={primaryBtnStyle}
+        >
+          {isDownloading
+            ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Exporting...</>
+            : <><FileDown className="w-3.5 h-3.5" /> Download PDF</>}
+        </button>
+      }
+    >
+      <div className="max-w-[1160px] mx-auto px-5 md:px-8 py-7 flex flex-col gap-7 studio-fade-in">
 
-      {/* ── Sidebar ── */}
-      <aside className="w-56 shrink-0 flex flex-col border-r transition-colors" style={{ backgroundColor: sidebarBg, borderColor: border }}>
-        <div className="h-16 flex items-center px-4 border-b" style={{ borderColor: border }}>
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mr-2.5" style={{ backgroundColor: accentGreen }}>
-            <FileText className="w-3.5 h-3.5 text-white" />
-          </div>
+        {/* Page Intro */}
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-[11px] font-black tracking-tight leading-none" style={{ color: textPrimary }}>MAHADEV PRINTS</div>
-            <div className="text-[8px] tracking-widest uppercase mt-0.5" style={{ color: textMuted }}>Birth Cert. Gen</div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] mb-1.5" style={{ color: textMuted }}>
+              03 &middot; Municipal Registration Format
+            </p>
+            <h1 className="text-[28px] md:text-[32px] font-light leading-tight tracking-tight" style={{ color: textPrimary }}>
+              Birth{' '}
+              <span
+                className="italic"
+                style={{ fontFamily: "'Noto Serif', 'Playfair Display', Georgia, serif" }}
+              >
+                Certificate
+              </span>
+            </h1>
           </div>
+          <p className="inline-flex items-center gap-2 text-[12px] px-3 py-1.5 rounded-full border" style={{ color: textSecondary, borderColor: border, backgroundColor: cardBg }}>
+            Verification QR updates automatically from entered details
+          </p>
         </div>
 
-        <nav className="flex-1 px-3 py-4 flex flex-col gap-1">
-          <div className="text-[9px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: textMuted }}>Services</div>
-          <button
-            onClick={() => onNavigate('create_birth')}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg w-full text-left"
-            style={{ backgroundColor: d ? '#1a2410' : '#ecfccb', color: d ? '#a3d43a' : '#4d7c0f' }}
-          >
-            <FileText className="w-3.5 h-3.5 shrink-0" />
-            <span className="text-xs font-bold">Birth Certificate</span>
-          </button>
-        </nav>
+        {/* Form Card */}
+        <section
+          className="rounded-2xl border p-6 md:p-7 backdrop-blur-md transition-colors"
+          style={{
+            backgroundColor: cardBg,
+            borderColor: border,
+            boxShadow: d ? '0 10px 40px rgba(0,0,0,0.35)' : '0 8px 32px rgba(15,15,15,0.05)',
+          }}
+        >
+          <div className="flex flex-col gap-7">
 
-        <div className="px-3 pb-5 flex flex-col gap-2">
-          <button onClick={() => setDarkMode(!d)}
-            className="w-full flex items-center gap-2 text-[11px] px-2 py-2 rounded-lg"
-            style={{ color: textMuted, backgroundColor: d ? '#2e3330' : '#e5e7eb' }}>
-            {d ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            {d ? 'Light Mode' : 'Dark Mode'}
-          </button>
-          <button onClick={() => onNavigate('home')}
-            className="w-full flex items-center gap-2 text-[11px] px-2 py-2 rounded-lg"
-            style={{ color: textMuted }}
-            onMouseEnter={e => e.currentTarget.style.color = accentGreen}
-            onMouseLeave={e => e.currentTarget.style.color = textMuted}>
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Home
-          </button>
-        </div>
-      </aside>
+            {/* 01 Certificate & Child */}
+            <div className="flex flex-col gap-4">
+              <SectionHeading index="01" title="Certificate & Child" subtitle="Core registration details" theme={theme} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Field label="S.No" name="sNo" value={form.sNo} onChange={handleChange} placeholder="10329011682565" {...fieldProps} />
+                <Field label="Form No" name="formNo" value={form.formNo} onChange={handleChange} placeholder="5" {...fieldProps} />
+                <Field label="Registration No" name="registrationNo" value={form.registrationNo} onChange={handleChange} placeholder="10329011682565" {...fieldProps} />
+                <Field label="Sex" name="sex" value={form.sex} onChange={handleChange} isSelect {...fieldProps} />
 
-      {/* ── Main ── */}
-      <main className="flex-1 overflow-y-auto bg-black/5">
-
-        {/* ── Form ── */}
-        <div className="w-full border-b" style={{ backgroundColor: cardBg, borderColor: border }}>
-
-          {/* Sticky header */}
-          <div className="p-4 border-b sticky top-0 z-10 flex justify-between items-center backdrop-blur"
-            style={{ backgroundColor: cardBg, borderColor: border }}>
-            <div>
-              <h1 className="text-lg font-black tracking-tight" style={{ color: textPrimary }}>Birth Certificate</h1>
-              <p className="text-[11px] mt-0.5" style={{ color: textMuted }}>Fill details below — they appear live on your template.</p>
-            </div>
-            <button onClick={handleDownloadPDF} disabled={isDownloading}
-              className="flex items-center gap-2 px-4 py-1.5 rounded-lg text-white text-xs font-bold hover:scale-[1.02] disabled:opacity-50"
-              style={buttonStyle}>
-              {isDownloading
-                ? <><Loader2 className="w-4 h-4 animate-spin" /> Downloading...</>
-                : <><Download className="w-4 h-4" /> Download PDF</>}
-            </button>
-          </div>
-
-          {/* Input grid — clean minimal labels, no bilingual titles */}
-          <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-4">
-
-            <Field label="S.No" name="sNo" value={form.sNo} onChange={handleChange} placeholder="10329011682565" {...{ inputStyle, focusStyle }} />
-            <Field label="Form No" name="formNo" value={form.formNo} onChange={handleChange} placeholder="5" {...{ inputStyle, focusStyle }} />
-            <Field label="Registration No" name="registrationNo" value={form.registrationNo} onChange={handleChange} placeholder="10329011682565" {...{ inputStyle, focusStyle }} />
-            <Field label="Sex" name="sex" value={form.sex} onChange={handleChange} isSelect {...{ inputStyle, focusStyle }} />
-
-            <div className="col-span-2">
-              <Field label="Name" name="name" value={form.name} onChange={handleChange} placeholder="RASHMI DEVI" {...{ inputStyle, focusStyle }} />
-            </div>
-            <Field label="Date of Birth" name="dob" value={form.dob} onChange={handleChange} placeholder="17/06/2025" {...{ inputStyle, focusStyle }} />
-            <Field label="Birth Place" name="birthPlace" value={form.birthPlace} onChange={handleChange} placeholder="ANAND HOSPITAL MEERUT" {...{ inputStyle, focusStyle }} />
-
-            <div className="col-span-2">
-              <Field label="Father's Name" name="fatherName" value={form.fatherName} onChange={handleChange} placeholder="ANOOP KUMAR" {...{ inputStyle, focusStyle }} />
-            </div>
-            <div className="col-span-2">
-              <Field label="Mother's Name" name="motherName" value={form.motherName} onChange={handleChange} placeholder="MANJU DEVI" {...{ inputStyle, focusStyle }} />
+                <div className="sm:col-span-2">
+                  <Field label="Name" name="name" value={form.name} onChange={handleChange} placeholder="RASHMI DEVI" {...fieldProps} />
+                </div>
+                <Field label="Date of Birth" name="dob" value={form.dob} onChange={handleChange} placeholder="17/06/2025" {...fieldProps} />
+                <Field label="Birth Place" name="birthPlace" value={form.birthPlace} onChange={handleChange} placeholder="ANAND HOSPITAL MEERUT" {...fieldProps} />
+              </div>
             </div>
 
-            <Field label="Registration Date" name="registrationDate" value={form.registrationDate} onChange={handleChange} placeholder="30/03/2026" {...{ inputStyle, focusStyle }} />
-            <Field label="Issued Date" name="issuedDate" value={form.issuedDate} onChange={handleChange} placeholder="30/03/2026" {...{ inputStyle, focusStyle }} />
+            {/* 02 Parents & Location */}
+            <div className="flex flex-col gap-4">
+              <SectionHeading index="02" title="Parents & Location" subtitle="Family & district" theme={theme} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="sm:col-span-2">
+                  <Field label="Father's Name" name="fatherName" value={form.fatherName} onChange={handleChange} placeholder="ANOOP KUMAR" {...fieldProps} />
+                </div>
+                <div className="sm:col-span-2">
+                  <Field label="Mother's Name" name="motherName" value={form.motherName} onChange={handleChange} placeholder="MANJU DEVI" {...fieldProps} />
+                </div>
 
-            <div className="col-span-4">
-              <Field label="Place / District" name="placeDistrict" value={form.placeDistrict} onChange={handleChange}
-                placeholder="INDALPUR MOHIUDDINPUR BANDA SHAHJAHANPUR UTTAR PRADESH 242042"
-                isTextArea rows={2} {...{ inputStyle, focusStyle }} />
+                <div className="sm:col-span-2 lg:col-span-4">
+                  <Field label="Place / District" name="placeDistrict" value={form.placeDistrict} onChange={handleChange}
+                    placeholder="INDALPUR MOHIUDDINPUR BANDA SHAHJAHANPUR UTTAR PRADESH 242042"
+                    isTextArea rows={2} {...fieldProps} />
+                </div>
+              </div>
             </div>
 
-            <div className="col-span-2">
-              <Field label="Registrar Name" name="registrarName" value={form.registrarName} onChange={handleChange} placeholder="PANKAJ KUMAR SRIVASTAVA" {...{ inputStyle, focusStyle }} />
+            {/* 03 Dates & Registrar */}
+            <div className="flex flex-col gap-4">
+              <SectionHeading index="03" title="Dates & Registrar" subtitle="Official sign-off" theme={theme} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Field label="Registration Date" name="registrationDate" value={form.registrationDate} onChange={handleChange} placeholder="30/03/2026" {...fieldProps} />
+                <Field label="Issued Date" name="issuedDate" value={form.issuedDate} onChange={handleChange} placeholder="30/03/2026" {...fieldProps} />
+                <Field label="Signing Code" name="signingCode" value={form.signingCode} onChange={handleChange} placeholder="57271951" {...fieldProps} />
+                <Field label="Signed On (Date)" name="signedOn" value={form.signedOn} onChange={handleChange} placeholder="30/03/2026" {...fieldProps} />
+
+                <div className="sm:col-span-2 lg:col-span-4">
+                  <Field label="Registrar Name" name="registrarName" value={form.registrarName} onChange={handleChange} placeholder="PANKAJ KUMAR SRIVASTAVA" {...fieldProps} />
+                </div>
+              </div>
             </div>
-            <Field label="Signing Code" name="signingCode" value={form.signingCode} onChange={handleChange} placeholder="57271951" {...{ inputStyle, focusStyle }} />
-            <Field label="Signed On (Date)" name="signedOn" value={form.signedOn} onChange={handleChange} placeholder="30/03/2026" {...{ inputStyle, focusStyle }} />
 
           </div>
-        </div>
+        </section>
 
         {/* ── Live Preview ── */}
-        <div className="w-full bg-black/5 p-8 flex flex-col items-center">
-          <div className="rounded-xl border shadow-sm p-4 bg-white w-full max-w-[660px]" style={{ borderColor: border }}>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: textMuted }}>Live Preview</h2>
-              <span className="text-[10px]" style={{ color: textMuted }}>Real-time · A4 format · hover to get coordinates</span>
+        <section
+          className="rounded-2xl border overflow-hidden"
+          style={{
+            backgroundColor: cardBg,
+            borderColor: border,
+            boxShadow: d ? '0 10px 40px rgba(0,0,0,0.35)' : '0 8px 32px rgba(15,15,15,0.05)',
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-3.5 border-b" style={{ borderColor: border }}>
+            <div className="flex items-center gap-2.5">
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: accent.chip }} />
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: textPrimary }}>Live A4 Preview</h2>
             </div>
+            <span className="text-[11px] tabular-nums" style={{ color: textMuted }}>1128 &times; 1595 &middot; Exact print coordinates preserved</span>
+          </div>
 
+          <div className="p-6 md:p-10 flex justify-center overflow-x-auto" style={{ backgroundColor: previewWell }}>
             {/* Scaled preview container */}
-            <div style={{ width: `${CANVAS_W * SCALE}px`, height: `${CANVAS_H * SCALE}px`, overflow: 'hidden' }}>
+            <div
+              className="shrink-0 rounded-sm"
+              style={{
+                width: `${CANVAS_W * SCALE}px`,
+                height: `${CANVAS_H * SCALE}px`,
+                overflow: 'hidden',
+                boxShadow: d
+                  ? '0 24px 70px rgba(0,0,0,0.72), 0 0 0 1px rgba(255,255,255,0.06)'
+                  : '0 20px 60px rgba(15,15,15,0.18), 0 2px 8px rgba(15,15,15,0.08)',
+              }}
+            >
               <div
                 ref={previewRef}
                 onMouseMove={(e) => {
@@ -606,10 +627,10 @@ const CreateBirthCertificatePage = ({ onNavigate, darkMode, setDarkMode }) => {
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-      </main>
-    </div>
+      </div>
+    </StudioShell>
   );
 };
 

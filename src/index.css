@@ -16,21 +16,51 @@ body {
 
 /* Scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
+  background: rgba(100, 100, 95, 0.28);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(100, 100, 95, 0.45);
+}
+
+/* Studio form polish (scoped so document templates/previews are never affected) */
+.studio-root select {
+  color-scheme: inherit;
+}
+
+.studio-root input::placeholder,
+.studio-root textarea::placeholder {
+  opacity: 0.48;
+}
+
+.studio-root button:focus-visible {
+  outline: 2px solid rgba(128, 128, 128, 0.45);
+  outline-offset: 2px;
+}
+
+@keyframes studioFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.studio-fade-in {
+  animation: studioFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* PDF iframe */

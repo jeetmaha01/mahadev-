@@ -1,8 +1,9 @@
 import React, { useState, useRef } from 'react';
-import { FileText, ArrowLeft, Moon, Sun, Upload, Languages, Loader2, Download } from 'lucide-react';
+import { Upload, Languages, Loader2, FileDown, Sparkles } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import voterTemplateImg from './templates/votersample.png';
+import StudioShell, { getStudioTheme, SectionHeading } from '../../components/StudioShell';
 
 // Isolated Google Input Tools translation specifically for Voter ID
 const transliterateToHindi = async (text, signal) => {
@@ -67,14 +68,14 @@ const OverlayPhoto = ({ top, left, width, height, src }) => (
 );
 
 // Reusable Input Component
-const InputField = ({ label, name, value, onChange, placeholder, type = 'text', isTextArea = false, rows = 3, onTranslate, isTranslatingField, d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg }) => (
+const InputField = ({ label, name, value, onChange, placeholder, type = 'text', isTextArea = false, rows = 3, onTranslate, isTranslatingField, inputStyle, focusStyle, textMuted, translateBtnStyle }) => (
   <div className="flex flex-col gap-1.5 w-full">
-    <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: textMuted }}>{label}</label>
+    <label className="text-[10px] font-semibold uppercase tracking-[0.14em] pl-0.5" style={{ color: textMuted }}>{label}</label>
     <div className="relative flex items-start w-full">
       {isTextArea ? (
         <textarea
           name={name} value={value} onChange={onChange} placeholder={placeholder} rows={rows}
-          className={`w-full rounded-lg py-3 text-[14px] border outline-none transition-colors ${onTranslate ? 'pl-3.5 pr-11' : 'px-3.5'}`}
+          className={`w-full rounded-xl py-3 text-[14px] border outline-none transition-all duration-200 leading-relaxed ${onTranslate ? 'pl-3.5 pr-12' : 'px-3.5'}`}
           style={{ ...inputStyle, resize: 'vertical' }}
           onFocus={e => Object.assign(e.target.style, focusStyle)}
           onBlur={e => Object.assign(e.target.style, { borderColor: inputStyle.borderColor, boxShadow: 'none' })}
@@ -82,7 +83,7 @@ const InputField = ({ label, name, value, onChange, placeholder, type = 'text', 
       ) : (
         <input
           type={type} name={name} value={value} onChange={onChange} placeholder={placeholder}
-          className={`w-full rounded-lg py-3 text-[14px] border outline-none transition-colors ${onTranslate ? 'pl-3.5 pr-11' : 'px-3.5'}`}
+          className={`w-full rounded-xl py-2.5 text-[14px] border outline-none transition-all duration-200 ${onTranslate ? 'pl-3.5 pr-12' : 'px-3.5'}`}
           style={inputStyle}
           onFocus={e => Object.assign(e.target.style, focusStyle)}
           onBlur={e => Object.assign(e.target.style, { borderColor: inputStyle.borderColor, boxShadow: 'none' })}
@@ -90,11 +91,12 @@ const InputField = ({ label, name, value, onChange, placeholder, type = 'text', 
       )}
       {onTranslate && (
         <button
+          type="button"
           onClick={onTranslate}
           disabled={isTranslatingField}
           title="Translate to Hindi"
-          className="absolute right-2 top-2 p-1.5 rounded-md text-white transition-all hover:scale-105 disabled:opacity-50"
-          style={{ backgroundColor: buttonBg }}
+          className="absolute right-2 top-2 p-1.5 rounded-lg transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 cursor-pointer"
+          style={translateBtnStyle}
         >
           {isTranslatingField ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Languages className="w-3.5 h-3.5" />}
         </button>
@@ -105,33 +107,9 @@ const InputField = ({ label, name, value, onChange, placeholder, type = 'text', 
 
 
 const CreateVoterIdPage = ({ onNavigate, darkMode, setDarkMode }) => {
-  const d = darkMode;
-  // Elegant Glassmorphism Palette
-  const bg = d ? 'linear-gradient(135deg, #1c1917 0%, #292524 100%)' : 'linear-gradient(135deg, #f5f5dc 0%, #e8e8cc 100%)'; // Beige
-  const sidebarBg = d ? 'rgba(28, 25, 23, 0.65)' : 'rgba(245, 245, 220, 0.65)';
-  const cardBg = d ? 'rgba(41, 37, 36, 0.75)' : 'rgba(255, 255, 255, 0.5)';
-  const headerBg = d ? 'rgba(28, 25, 23, 0.75)' : 'rgba(245, 245, 220, 0.75)';
-  const border = d ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
-  const inputBg = d ? 'rgba(28, 25, 23, 0.5)' : 'rgba(255, 255, 255, 0.6)';
-  const inputBorder = d ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.1)';
-  const textPrimary = d ? '#f5f5f4' : '#1c1917';
-  const textMuted = d ? '#a8a29e' : '#57534e';
-  const textLabel = d ? '#d6d3d1' : '#44403c';
-  const accentGreen = '#1e3a8a'; // Elegant Navy Blue
-  const accentLight = d ? 'rgba(30, 58, 138, 0.2)' : 'rgba(30, 58, 138, 0.1)';
-  const accentBorder = d ? 'rgba(30, 58, 138, 0.4)' : 'rgba(30, 58, 138, 0.2)';
-  const accentText = d ? '#93c5fd' : '#1e3a8a';
-  const buttonBg = d ? 'rgba(30, 58, 138, 0.75)' : 'rgba(30, 58, 138, 0.85)';
-
-  const inputStyle = { backgroundColor: inputBg, borderColor: inputBorder, color: textPrimary, backdropFilter: 'blur(8px)' };
-  const focusStyle = { borderColor: accentGreen, boxShadow: `0 0 0 3px ${accentLight}` };
-  const buttonStyle = {
-    backgroundColor: buttonBg,
-    backdropFilter: 'blur(8px)',
-    border: `1px solid ${d ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}`,
-    color: '#ffffff',
-    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
-  };
+  const theme = getStudioTheme(darkMode, 'voter');
+  const { d, cardBg, border, borderStrong, textPrimary, textSecondary, textMuted, inputStyle, focusStyle, primaryBtnStyle, translateBtnStyle, accent, previewWell } = theme;
+  const fieldProps = { inputStyle, focusStyle, textMuted, translateBtnStyle };
 
   const [formData, setFormData] = useState({
     epicNo: '',
@@ -287,203 +265,219 @@ const CreateVoterIdPage = ({ onNavigate, darkMode, setDarkMode }) => {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden transition-colors duration-300" style={{ backgroundColor: bg }}>
+    <StudioShell
+      activePage="create_voter"
+      subtitle="Voter ID Studio"
+      breadcrumb="Create Voter Card"
+      accentKey="voter"
+      darkMode={darkMode}
+      setDarkMode={setDarkMode}
+      onNavigate={onNavigate}
+      headerBadge={
+        <span
+          className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] px-3 py-1 rounded-full border"
+          style={{ backgroundColor: accent.pillBg, borderColor: accent.pillBorder, color: accent.pillText }}
+        >
+          <Sparkles className="w-3 h-3" />
+          A4 Print Ready
+        </span>
+      }
+      headerActions={
+        <button
+          type="button"
+          onClick={handleDownloadPDF}
+          disabled={isDownloading}
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-4 py-2 rounded-lg transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+          style={primaryBtnStyle}
+        >
+          {isDownloading ? (
+            <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Exporting...</>
+          ) : (
+            <><FileDown className="w-3.5 h-3.5" /> Download PDF</>
+          )}
+        </button>
+      }
+    >
+      <div className="max-w-[1160px] mx-auto px-5 md:px-8 py-7 flex flex-col gap-7 studio-fade-in">
 
-      {/* Sidebar */}
-      <aside className="w-56 shrink-0 flex flex-col border-r transition-colors" style={{ backgroundColor: sidebarBg, borderColor: border }}>
-        <div className="h-16 flex items-center px-4 border-b transition-colors" style={{ borderColor: border }}>
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mr-2.5" style={{ backgroundColor: accentGreen }}>
-            <FileText className="w-3.5 h-3.5 text-white" />
-          </div>
+        {/* Page Intro */}
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-[11px] font-black tracking-tight leading-none" style={{ color: textPrimary }}>MAHADEV PRINTS</div>
-            <div className="text-[8px] tracking-widest uppercase mt-0.5" style={{ color: textMuted }}>Voter ID Gen</div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] mb-1.5" style={{ color: textMuted }}>
+              02 &middot; ECI Electoral Format
+            </p>
+            <h1 className="text-[28px] md:text-[32px] font-light leading-tight tracking-tight" style={{ color: textPrimary }}>
+              Voter{' '}
+              <span
+                className="italic"
+                style={{ fontFamily: "'Noto Serif', 'Playfair Display', Georgia, serif" }}
+              >
+                Card
+              </span>
+            </h1>
           </div>
+          <p className="inline-flex items-center gap-2 text-[12px] px-3 py-1.5 rounded-full border" style={{ color: textSecondary, borderColor: border, backgroundColor: cardBg }}>
+            <Languages className="w-3.5 h-3.5" style={{ color: accent.dot }} />
+            Electoral Officer syncs to Assembly Constituency automatically
+          </p>
         </div>
 
-        <nav className="flex-1 px-3 py-4 flex flex-col gap-1">
-          <div className="text-[9px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: textMuted }}>Services</div>
-          <button
-            onClick={() => onNavigate('create_voter')}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg w-full text-left transition-colors"
-            style={{ backgroundColor: d ? '#1a2410' : '#ecfccb', color: d ? '#a3d43a' : '#4d7c0f' }}
-          >
-            <FileText className="w-3.5 h-3.5 shrink-0" />
-            <span className="text-xs font-bold">Create Voter ID</span>
-          </button>
-          <button
-            onClick={() => onNavigate('generated_voter')}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg w-full text-left transition-colors"
-            style={{ color: textMuted }}
-            onMouseEnter={e => e.currentTarget.style.backgroundColor = d ? '#2e3330' : '#e5e7eb'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-          >
-            <FileText className="w-3.5 h-3.5 shrink-0" />
-            <span className="text-xs font-medium">Generated Voter ID</span>
-          </button>
-        </nav>
+        {/* Form Card */}
+        <section
+          className="rounded-2xl border p-6 md:p-7 backdrop-blur-md transition-colors"
+          style={{
+            backgroundColor: cardBg,
+            borderColor: border,
+            boxShadow: d ? '0 10px 40px rgba(0,0,0,0.35)' : '0 8px 32px rgba(15,15,15,0.05)',
+          }}
+        >
+          <div className="flex flex-col gap-7">
 
-        <div className="px-3 pb-5 flex flex-col gap-2">
-          <button
-            onClick={() => setDarkMode(!d)}
-            className="w-full flex items-center gap-2 text-[11px] px-2 py-2 rounded-lg transition-colors"
-            style={{ color: textMuted, backgroundColor: d ? '#2e3330' : '#e5e7eb' }}
-          >
-            {d ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            {d ? 'Light Mode' : 'Dark Mode'}
-          </button>
-          <button
-            onClick={() => onNavigate('home')}
-            className="w-full flex items-center gap-2 text-[11px] px-2 py-2 rounded-lg transition-colors"
-            style={{ color: textMuted }}
-            onMouseEnter={e => e.currentTarget.style.color = accentGreen}
-            onMouseLeave={e => e.currentTarget.style.color = textMuted}
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Home
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto bg-black/5">
-
-        {/* Top Column: Form (Landscape) */}
-        <div className="w-full border-b" style={{ backgroundColor: cardBg, borderColor: border }}>
-
-          <div className="p-4 border-b sticky top-0 z-10 flex justify-between items-center bg-opacity-95 backdrop-blur" style={{ backgroundColor: cardBg, borderColor: border }}>
-            <div>
-              <h1 className="text-lg font-black tracking-tight" style={{ color: textPrimary }}>Voter ID Details</h1>
-              <p className="text-[11px] mt-0.5" style={{ color: textMuted }}>Click the translate button inside any Hindi field to convert.</p>
-            </div>
-
-            <button
-              onClick={handleDownloadPDF}
-              disabled={isDownloading}
-              className="flex items-center gap-2 px-4 py-1.5 rounded-lg text-white text-xs font-bold hover:scale-[1.02] disabled:opacity-50"
-              style={buttonStyle}
-            >
-              {isDownloading ? (
-                <><Loader2 className="w-4 h-4 animate-spin" /> Downloading...</>
-              ) : (
-                <><Download className="w-4 h-4" /> Download PDF</>
-              )}
-            </button>
-          </div>
-
-          <div className="p-6">
-
-            {/* Grid Layout for Inputs */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-6">
-
-              {/* Basic Details */}
-              <div className="col-span-1 md:col-span-3 flex items-center gap-2 pb-1 border-b" style={{ borderColor: border }}>
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentGreen }}></span>
-                <h3 className="text-xs font-bold uppercase tracking-widest" style={{ color: textPrimary }}>Basic Details</h3>
-              </div>
-
-              <InputField label="Epic No" name="epicNo" value={formData.epicNo} onChange={handleChange} placeholder="e.g. XPD9640475" {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-              <InputField label="Serial No" name="serialNo" value={formData.serialNo} onChange={handleChange} placeholder="e.g. 238" {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-              <div className="flex flex-col gap-1.5 w-full">
-                <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: textMuted }}>Gender</label>
-                <select name="gender" value={formData.gender} onChange={handleChange} className="w-full rounded-lg px-3.5 py-3 text-[14px] border outline-none" style={inputStyle}>
-                  <option value="GENDER">Select</option>
-                  <option value="Male">Male / पुरुष</option>
-                  <option value="Female">Female / महिला</option>
-                  <option value="Transgender">Transgender / ट्रांसजेंडर</option>
-                </select>
-              </div>
-
-              <InputField label="Name (English)" name="name" value={formData.name} onChange={handleChange} placeholder="Full Name" {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-              <InputField label="Name (Hindi)" name="nameLocal" value={formData.nameLocal} onChange={handleChange} placeholder="नाम" onTranslate={() => handleTranslateSingle('name', 'nameLocal')} isTranslatingField={translatingField === 'nameLocal'} {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-              <InputField label="Date of Birth" name="dob" value={formData.dob} onChange={handleChange} placeholder="e.g. 08-02-1993" {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-
-              <div className="flex flex-col gap-1.5 w-full">
-                <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: textMuted }}>Relation Type</label>
-                <select name="relationType" value={formData.relationType} onChange={handleChange} className="w-full rounded-lg px-3.5 py-3 text-[14px] border outline-none" style={inputStyle}>
-                  <option value="Father's Name">Father's Name</option>
-                  <option value="Husband's Name">Husband's Name</option>
-                </select>
-              </div>
-              <InputField label="Relation Name (EN)" name="relationName" value={formData.relationName} onChange={handleChange} placeholder="Name" {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-              <InputField label="Relation Name (HI)" name="relationNameLocal" value={formData.relationNameLocal} onChange={handleChange} placeholder="नाम" onTranslate={() => handleTranslateSingle('relationName', 'relationNameLocal')} isTranslatingField={translatingField === 'relationNameLocal'} {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-
-              {/* Address */}
-              <div className="col-span-1 md:col-span-3 flex items-center gap-2 pb-1 border-b mt-2" style={{ borderColor: border }}>
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentGreen }}></span>
-                <h3 className="text-xs font-bold uppercase tracking-widest" style={{ color: textPrimary }}>Address</h3>
-              </div>
-
-              <div className="col-span-1 md:col-span-3">
-                <InputField label="Address (English)" name="address" isTextArea={true} rows={3} value={formData.address} onChange={handleChange} placeholder="Full Address" {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-              </div>
-              <div className="col-span-1 md:col-span-3">
-                <InputField label="Address (Hindi)" name="addressLocal" isTextArea={true} rows={3} value={formData.addressLocal} onChange={handleChange} placeholder="पता" onTranslate={() => handleTranslateSingle('address', 'addressLocal')} isTranslatingField={translatingField === 'addressLocal'} {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-              </div>
-
-              {/* Electoral Details */}
-              <div className="col-span-1 md:col-span-3 flex items-center gap-2 pb-1 border-b mt-2" style={{ borderColor: border }}>
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentGreen }}></span>
-                <h3 className="text-xs font-bold uppercase tracking-widest" style={{ color: textPrimary }}>Electoral Details (Auto-Syncs)</h3>
-              </div>
-
-              <div className="col-span-1 md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
-                <InputField label="Electoral Officer (EN)" name="electoralOfficer" value={formData.electoralOfficer} onChange={handleChange} placeholder="e.g. 55 - Sahibabad" {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-                <InputField label="Electoral Officer (HI)" name="electoralOfficerLocal" value={formData.electoralOfficerLocal} onChange={handleChange} placeholder="अनुवाद" onTranslate={() => handleTranslateSingle('electoralOfficer', 'electoralOfficerLocal')} isTranslatingField={translatingField === 'electoralOfficerLocal'} {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-
-                <InputField label="Assembly Const. (EN)" name="assemblyConst" value={formData.assemblyConst} onChange={handleChange} placeholder="Auto-fills from above" {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-                <InputField label="Assembly Const. (HI)" name="assemblyConstLocal" value={formData.assemblyConstLocal} onChange={handleChange} placeholder="Auto-fills from above" onTranslate={() => handleTranslateSingle('assemblyConst', 'assemblyConstLocal')} isTranslatingField={translatingField === 'assemblyConstLocal'} {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-
-                <InputField label="Part No. & Name (EN)" name="partNoName" value={formData.partNoName} onChange={handleChange} placeholder="e.g. 455-RAM KAUR..." {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-                <InputField label="Part No. & Name (HI)" name="partNoNameLocal" value={formData.partNoNameLocal} onChange={handleChange} placeholder="अनुवाद" onTranslate={() => handleTranslateSingle('partNoName', 'partNoNameLocal')} isTranslatingField={translatingField === 'partNoNameLocal'} {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-
-                <InputField label="Polling Station (EN)" name="pollingStation" value={formData.pollingStation} onChange={handleChange} placeholder="Polling Address" {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-                <InputField label="Polling Station (HI)" name="pollingStationLocal" value={formData.pollingStationLocal} onChange={handleChange} placeholder="अनुवाद" onTranslate={() => handleTranslateSingle('pollingStation', 'pollingStationLocal')} isTranslatingField={translatingField === 'pollingStationLocal'} {...{ d, inputStyle, focusStyle, textPrimary, textMuted, buttonBg, border }} />
-              </div>
-
-              {/* Photo Upload */}
-              <div className="col-span-1 md:col-span-3 flex items-center gap-2 pb-1 border-b mt-2" style={{ borderColor: border }}>
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentGreen }}></span>
-                <h3 className="text-xs font-bold uppercase tracking-widest" style={{ color: textPrimary }}>Photo</h3>
-              </div>
-
-              <div className="col-span-1 md:col-span-3">
-                <div
-                  onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed rounded-2xl p-6 flex items-center justify-center cursor-pointer transition-colors"
-                  style={{ borderColor: border, backgroundColor: bg }}
-                  onMouseEnter={e => e.currentTarget.style.borderColor = accentGreen}
-                  onMouseLeave={e => e.currentTarget.style.borderColor = border}
-                >
-                  {formData.photo ? (
-                    <img src={formData.photo} alt="Uploaded" className="h-16 w-14 object-cover rounded shadow-sm border border-black/10 mr-4" />
-                  ) : (
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center mr-4 shrink-0" style={{ backgroundColor: d ? '#2e3330' : '#d1d5db' }}>
-                      <Upload className="w-4 h-4" style={{ color: textPrimary }} />
-                    </div>
-                  )}
-                  <div className="flex flex-col text-left">
-                    <span className="text-sm font-bold" style={{ color: textPrimary }}>Upload Candidate Photo</span>
-                    <span className="text-xs mt-0.5" style={{ color: textMuted }}>Click to browse or drop an image</span>
-                  </div>
-                  <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} accept="image/*" className="hidden" />
+            {/* 01 Basic Details */}
+            <div className="flex flex-col gap-4">
+              <SectionHeading index="01" title="Basic Details" subtitle="EPIC & identity" theme={theme} />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <InputField label="EPIC No." name="epicNo" value={formData.epicNo} onChange={handleChange} placeholder="e.g. XPD9640475" {...fieldProps} />
+                <InputField label="Serial No." name="serialNo" value={formData.serialNo} onChange={handleChange} placeholder="e.g. 238" {...fieldProps} />
+                <div className="flex flex-col gap-1.5 w-full">
+                  <label className="text-[10px] font-semibold uppercase tracking-[0.14em] pl-0.5" style={{ color: textMuted }}>Gender</label>
+                  <select
+                    name="gender"
+                    value={formData.gender}
+                    onChange={handleChange}
+                    className="w-full rounded-xl px-3.5 py-2.5 text-[14px] border outline-none transition-all cursor-pointer"
+                    style={inputStyle}
+                    onFocus={e => Object.assign(e.target.style, focusStyle)}
+                    onBlur={e => Object.assign(e.target.style, { borderColor: inputStyle.borderColor, boxShadow: 'none' })}
+                  >
+                    <option value="GENDER">Select</option>
+                    <option value="Male">Male / पुरुष</option>
+                    <option value="Female">Female / महिला</option>
+                    <option value="Transgender">Transgender / ट्रांसजेंडर</option>
+                  </select>
                 </div>
-              </div>
 
+                <InputField label="Name (English)" name="name" value={formData.name} onChange={handleChange} placeholder="Full Name" {...fieldProps} />
+                <InputField label="Name (Hindi)" name="nameLocal" value={formData.nameLocal} onChange={handleChange} placeholder="नाम" onTranslate={() => handleTranslateSingle('name', 'nameLocal')} isTranslatingField={translatingField === 'nameLocal'} {...fieldProps} />
+                <InputField label="Date of Birth" name="dob" value={formData.dob} onChange={handleChange} placeholder="e.g. 08-02-1993" {...fieldProps} />
+
+                <div className="flex flex-col gap-1.5 w-full">
+                  <label className="text-[10px] font-semibold uppercase tracking-[0.14em] pl-0.5" style={{ color: textMuted }}>Relation Type</label>
+                  <select
+                    name="relationType"
+                    value={formData.relationType}
+                    onChange={handleChange}
+                    className="w-full rounded-xl px-3.5 py-2.5 text-[14px] border outline-none transition-all cursor-pointer"
+                    style={inputStyle}
+                    onFocus={e => Object.assign(e.target.style, focusStyle)}
+                    onBlur={e => Object.assign(e.target.style, { borderColor: inputStyle.borderColor, boxShadow: 'none' })}
+                  >
+                    <option value="Father's Name">Father's Name</option>
+                    <option value="Husband's Name">Husband's Name</option>
+                  </select>
+                </div>
+                <InputField label="Relation Name (EN)" name="relationName" value={formData.relationName} onChange={handleChange} placeholder="Name" {...fieldProps} />
+                <InputField label="Relation Name (HI)" name="relationNameLocal" value={formData.relationNameLocal} onChange={handleChange} placeholder="नाम" onTranslate={() => handleTranslateSingle('relationName', 'relationNameLocal')} isTranslatingField={translatingField === 'relationNameLocal'} {...fieldProps} />
+              </div>
             </div>
+
+            {/* 02 Address */}
+            <div className="flex flex-col gap-4">
+              <SectionHeading index="02" title="Address" subtitle="English & Hindi" theme={theme} />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <InputField label="Address (English)" name="address" isTextArea={true} rows={3} value={formData.address} onChange={handleChange} placeholder="Full Address" {...fieldProps} />
+                <InputField label="Address (Hindi)" name="addressLocal" isTextArea={true} rows={3} value={formData.addressLocal} onChange={handleChange} placeholder="पता" onTranslate={() => handleTranslateSingle('address', 'addressLocal')} isTranslatingField={translatingField === 'addressLocal'} {...fieldProps} />
+              </div>
+            </div>
+
+            {/* 03 Electoral Details */}
+            <div className="flex flex-col gap-4">
+              <SectionHeading index="03" title="Electoral Details" subtitle="Auto-syncs constituency" theme={theme} />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <InputField label="Electoral Officer (EN)" name="electoralOfficer" value={formData.electoralOfficer} onChange={handleChange} placeholder="e.g. 55 - Sahibabad" {...fieldProps} />
+                <InputField label="Electoral Officer (HI)" name="electoralOfficerLocal" value={formData.electoralOfficerLocal} onChange={handleChange} placeholder="अनुवाद" onTranslate={() => handleTranslateSingle('electoralOfficer', 'electoralOfficerLocal')} isTranslatingField={translatingField === 'electoralOfficerLocal'} {...fieldProps} />
+
+                <InputField label="Assembly Const. (EN)" name="assemblyConst" value={formData.assemblyConst} onChange={handleChange} placeholder="Auto-fills from above" {...fieldProps} />
+                <InputField label="Assembly Const. (HI)" name="assemblyConstLocal" value={formData.assemblyConstLocal} onChange={handleChange} placeholder="Auto-fills from above" onTranslate={() => handleTranslateSingle('assemblyConst', 'assemblyConstLocal')} isTranslatingField={translatingField === 'assemblyConstLocal'} {...fieldProps} />
+
+                <InputField label="Part No. & Name (EN)" name="partNoName" value={formData.partNoName} onChange={handleChange} placeholder="e.g. 455-RAM KAUR..." {...fieldProps} />
+                <InputField label="Part No. & Name (HI)" name="partNoNameLocal" value={formData.partNoNameLocal} onChange={handleChange} placeholder="अनुवाद" onTranslate={() => handleTranslateSingle('partNoName', 'partNoNameLocal')} isTranslatingField={translatingField === 'partNoNameLocal'} {...fieldProps} />
+
+                <InputField label="Polling Station (EN)" name="pollingStation" value={formData.pollingStation} onChange={handleChange} placeholder="Polling Address" {...fieldProps} />
+                <InputField label="Polling Station (HI)" name="pollingStationLocal" value={formData.pollingStationLocal} onChange={handleChange} placeholder="अनुवाद" onTranslate={() => handleTranslateSingle('pollingStation', 'pollingStationLocal')} isTranslatingField={translatingField === 'pollingStationLocal'} {...fieldProps} />
+              </div>
+            </div>
+
+            {/* 04 Candidate Photo */}
+            <div className="flex flex-col gap-4">
+              <SectionHeading index="04" title="Candidate Photo" subtitle="Auto-generates grayscale copy" theme={theme} />
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="border border-dashed rounded-xl px-5 py-4 flex items-center gap-4 cursor-pointer transition-all duration-200"
+                style={{
+                  borderColor: borderStrong,
+                  backgroundColor: d ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.55)',
+                }}
+                onMouseEnter={e => e.currentTarget.style.borderColor = accent.focus}
+                onMouseLeave={e => e.currentTarget.style.borderColor = borderStrong}
+              >
+                {formData.photo ? (
+                  <div className="flex items-center gap-2 shrink-0">
+                    <img src={formData.photo} alt="Uploaded" className="h-16 w-13 object-cover rounded-lg border" style={{ borderColor: border }} />
+                    {formData.photoBW && (
+                      <img src={formData.photoBW} alt="Grayscale preview" className="h-12 w-10 object-cover rounded-md border opacity-85" style={{ borderColor: border }} />
+                    )}
+                  </div>
+                ) : (
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: accent.pillBg, color: accent.pillText }}>
+                    <Upload className="w-4 h-4" />
+                  </div>
+                )}
+                <div className="flex flex-col text-left">
+                  <span className="text-[13px] font-semibold" style={{ color: textPrimary }}>
+                    {formData.photo ? 'Replace Candidate Photo' : 'Upload Candidate Photo'}
+                  </span>
+                  <span className="text-[11px] mt-0.5" style={{ color: textMuted }}>
+                    Click to browse JPG or PNG — B&amp;W hologram thumbnail is generated automatically
+                  </span>
+                </div>
+                <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} accept="image/*" className="hidden" />
+              </div>
+            </div>
+
           </div>
-        </div>
+        </section>
 
         {/* Bottom Column: Live Preview Area */}
-        <div className="w-full bg-black/5 relative p-8 flex flex-col items-center">
-          <div className="rounded-xl border shadow-sm p-4 transition-colors bg-white w-full max-w-[620px]" style={{ borderColor: border }}>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: textMuted }}>Live Preview</h2>
-              <span className="text-[10px]" style={{ color: textMuted }}>Real-time · A4 format</span>
+        <section
+          className="rounded-2xl border overflow-hidden"
+          style={{
+            backgroundColor: cardBg,
+            borderColor: border,
+            boxShadow: d ? '0 10px 40px rgba(0,0,0,0.35)' : '0 8px 32px rgba(15,15,15,0.05)',
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-3.5 border-b" style={{ borderColor: border }}>
+            <div className="flex items-center gap-2.5">
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: accent.chip }} />
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: textPrimary }}>Live A4 Preview</h2>
             </div>
+            <span className="text-[11px] tabular-nums" style={{ color: textMuted }}>1128 &times; 1595 &middot; Exact print coordinates preserved</span>
+          </div>
 
+          <div className="p-6 md:p-10 flex justify-center overflow-x-auto" style={{ backgroundColor: previewWell }}>
             {/* ─── THE PREVIEW: Template image with overlaid text ─── */}
-            <div style={{ width: '586px', height: '830px', overflow: 'hidden' }}>
+            <div
+              className="shrink-0 rounded-sm"
+              style={{
+                width: '586px',
+                height: '830px',
+                overflow: 'hidden',
+                boxShadow: d
+                  ? '0 24px 70px rgba(0,0,0,0.72), 0 0 0 1px rgba(255,255,255,0.06)'
+                  : '0 20px 60px rgba(15,15,15,0.18), 0 2px 8px rgba(15,15,15,0.08)',
+              }}
+            >
               <div
                 ref={previewRef}
                 onMouseMove={(e) => {
@@ -754,10 +748,9 @@ const CreateVoterIdPage = ({ onNavigate, darkMode, setDarkMode }) => {
               </div>
             </div>
           </div>
-        </div>
-      </main>
-
-    </div>
+        </section>
+      </div>
+    </StudioShell>
   );
 };
 
